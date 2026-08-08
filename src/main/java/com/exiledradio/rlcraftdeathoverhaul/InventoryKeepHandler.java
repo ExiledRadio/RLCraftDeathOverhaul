@@ -59,7 +59,23 @@ public class InventoryKeepHandler {
     // Death: lift the saved slots out before vanilla drops anything
     // ------------------------------------------------------------------
 
-    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    /**
+     * {@code LOW}, deliberately, and not {@code HIGHEST}.
+     *
+     * <p>Any priority works for getting in before the drop, because the whole of
+     * {@code LivingDeathEvent} completes before {@code EntityPlayer.onDeath} calls
+     * {@code dropAllItems()}. What the priority decides is who moves first when something
+     * intends to cancel the death — totems, second-chance effects, Bountiful Baubles'
+     * Broken Heart. Running at HIGHEST emptied the inventory into NBT before any of them
+     * had a say, and a cancelled death never reaches a respawn, so nothing would have put
+     * it back. A cancelled event is not delivered to handlers that have not opted in, so
+     * sitting below the cancellers means the inventory is simply never touched.
+     *
+     * <p>LOW rather than LOWEST so this still runs before
+     * {@link DeathPenaltyHandler#onLivingDeath}, which increments the death counter that
+     * {@link DeathPenaltyHandler#willChargeThisDeath} is asked about here.
+     */
+    @SubscribeEvent(priority = EventPriority.LOW)
     public static void onLivingDeath(LivingDeathEvent event) {
         if (!ModConfig.ENABLE_ITEM_KEEPING || !(event.getEntity() instanceof EntityPlayer)) {
             return;
