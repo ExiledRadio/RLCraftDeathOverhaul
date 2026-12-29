@@ -54,7 +54,7 @@ public class ModConfig {
             "KEEP_OFFHAND", "KEEP_BAUBLES", "KEEP_WEARABLE_BACKPACK",
             "KEEP_MAIN_INVENTORY", "KEEP_XP", "KEEP_CURSED_ITEMS",
             "DROP_EVERYTHING_AT_MIN_HEALTH",
-            "DURABILITY_LOSS_ON_KEPT_ITEMS", "DROP_DESPAWN_MINUTES");
+            "DURABILITY_LOSS_ON_KEPT_ITEMS", "DURABILITY_LOSS_EXEMPT_ITEMS", "DROP_DESPAWN_MINUTES");
 
     private static final List<String> ORDER_EXEMPTIONS = Arrays.asList(
             "COUNT_CREATIVE_DEATHS", "EXEMPT_DIMENSIONS", "EXEMPT_DAMAGE_TYPES");
@@ -126,6 +126,8 @@ public class ModConfig {
     public static String KEEP_CURSED_ITEMS = CURSES_ALWAYS;
     public static boolean DROP_EVERYTHING_AT_MIN_HEALTH = false;
     public static float DURABILITY_LOSS_ON_KEPT_ITEMS = 0.10F;
+    /** XP Tome keeps its stored XP in its durability bar, so "wear" would empty it. */
+    public static String[] DURABILITY_LOSS_EXEMPT_ITEMS = {"xpbook:xp_book"};
     public static int DROP_DESPAWN_MINUTES = 15;
 
     /** Longest despawn time the config accepts, in minutes. A week. */
@@ -518,6 +520,14 @@ public class ModConfig {
                         + "one point of durability instead."
         );
 
+        DURABILITY_LOSS_EXEMPT_ITEMS = config.getStringList(
+                "DURABILITY_LOSS_EXEMPT_ITEMS", CATEGORY_ITEMS, new String[] {"xpbook:xp_book"},
+                "Items DURABILITY_LOSS_ON_KEPT_ITEMS never touches - one registry name per line.\n"
+                        + "For items whose durability bar is really storage rather than wear. The XP\n"
+                        + "Tome (xpbook:xp_book) is the default: its stored XP is its durability, so\n"
+                        + "wearing it down would quietly drain the XP out of it on every death."
+        );
+
         DROP_DESPAWN_MINUTES = config.getInt(
                 "DROP_DESPAWN_MINUTES", CATEGORY_ITEMS, 15, -1, MAX_DESPAWN_MINUTES,
                 "How long items dropped on death survive before despawning, in minutes.\n"
@@ -665,6 +675,19 @@ public class ModConfig {
     public static boolean isDimensionExempt(int dimensionId) {
         for (int exempt : EXEMPT_DIMENSIONS) {
             if (exempt == dimensionId) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean isDurabilityLossExempt(net.minecraft.item.ItemStack stack) {
+        net.minecraft.util.ResourceLocation id = stack.getItem().getRegistryName();
+        if (id == null) {
+            return false;
+        }
+        for (String name : DURABILITY_LOSS_EXEMPT_ITEMS) {
+            if (name != null && id.toString().equalsIgnoreCase(name.trim())) {
                 return true;
             }
         }

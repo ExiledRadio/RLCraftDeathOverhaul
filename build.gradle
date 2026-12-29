@@ -125,3 +125,6 @@ task deployToInstance(type: Copy) {
 
 deployToInstance.dependsOn reobfJar
 build.finalizedBy deployToInstance
+
+// reobfJar rewrites the jar in place, which Gradle cannot see; never trust it as up to date.
+reobfJar.outputs.upToDateWhen { false }

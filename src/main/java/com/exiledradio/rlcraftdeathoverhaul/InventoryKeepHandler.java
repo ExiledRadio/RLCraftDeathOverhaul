@@ -45,15 +45,15 @@ public class InventoryKeepHandler {
     private static final String MODID_BACKPACKS = "wearablebackpacks";
 
     /** Which of {@link InventoryPlayer}'s three lists a saved stack came from. */
-    private static final int LIST_MAIN = 0;
+    static final int LIST_MAIN = 0;
     private static final int LIST_ARMOR = 1;
     private static final int LIST_OFFHAND = 2;
 
     private static final int TICKS_PER_MINUTE = 20 * 60;
 
-    private static final String NBT_LIST = "List";
-    private static final String NBT_SLOT = "Slot";
-    private static final String NBT_ITEM = "Item";
+    static final String NBT_LIST = "List";
+    static final String NBT_SLOT = "Slot";
+    static final String NBT_ITEM = "Item";
 
     // ------------------------------------------------------------------
     // Death: lift the saved slots out before vanilla drops anything
@@ -382,7 +382,7 @@ public class InventoryKeepHandler {
      */
     private static void applyDurabilityLoss(ItemStack stack) {
         float fraction = ModConfig.DURABILITY_LOSS_ON_KEPT_ITEMS;
-        if (fraction <= 0.0F || !stack.isItemStackDamageable()) {
+        if (fraction <= 0.0F || !stack.isItemStackDamageable() || ModConfig.isDurabilityLossExempt(stack)) {
             return;
         }
         int loss = Math.max(1, Math.round(stack.getMaxDamage() * fraction));
